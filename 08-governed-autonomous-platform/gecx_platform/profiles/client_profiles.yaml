@@ -1,0 +1,41 @@
+profiles:
+
+  azure-enterprise:
+    cloud: azure
+    agent_runtime: langgraph
+    retrieval: opensearch
+    model_provider: azure-openai
+    rationale:
+      - existing Azure estate
+      - workflow-oriented agent requirements
+      - existing enterprise search infrastructure
+
+  gcp-native:
+    cloud: gcp
+    agent_runtime: google-adk
+    retrieval: alloydb
+    model_provider: gemini
+    rationale:
+      - GCP-native operating model
+      - PostgreSQL-compatible data platform
+      - native Google AI integration
+
+  anthropic-enterprise:
+    cloud: aws
+    agent_runtime: claude-agent-sdk
+    retrieval: pinecone
+    model_provider: claude
+    rationale:
+      - Anthropic-first AI strategy
+      - managed high-scale vector retrieval
+      - highly agentic workflows
+
+  postgres-enterprise:
+    cloud: client-managed
+    agent_runtime: langgraph
+    retrieval: pgvector
+    model_provider: client-approved
+    rationale:
+      - existing PostgreSQL estate
+      - moderate retrieval scale
+      - preference for fewer infrastructure components

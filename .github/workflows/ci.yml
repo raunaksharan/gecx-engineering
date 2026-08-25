@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        stage:
+          - 01-next-best-offer
+          - 02-hardened-agentic-rag
+          - 03-system-engineering
+          - 04-scale-engineering
+          - 05-production-azure
+          - 06-microsoft-native-rebuild
+          - 07-multi-stack-platform
+          - 08-governed-autonomous-platform
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        working-directory: ${{ matrix.stage }}
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then
+            pip install -r requirements.txt
+          else
+            pip install pytest
+          fi
+
+      - name: Run tests
+        working-directory: ${{ matrix.stage }}
+        run: pytest -q

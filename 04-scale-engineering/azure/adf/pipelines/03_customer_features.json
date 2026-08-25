@@ -1,0 +1,12 @@
+{
+  "name": "03_customer_features",
+  "properties": {
+    "activities": [{
+      "name": "BuildFeatures",
+      "type": "DatabricksNotebook",
+      "typeProperties": {
+        "notebookPath": "/Workspace/gecx/customer_features"
+      }
+    }]
+  }
+}

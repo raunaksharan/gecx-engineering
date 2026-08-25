@@ -1,0 +1,13 @@
+{
+  "name": "06_publish_recommendations",
+  "properties": {
+    "activities": [{
+      "name": "PublishToSynapse",
+      "type": "Copy",
+      "typeProperties": {
+        "source": {"type": "ParquetSource"},
+        "sink": {"type": "AzureSynapseAnalyticsSink"}
+      }
+    }]
+  }
+}

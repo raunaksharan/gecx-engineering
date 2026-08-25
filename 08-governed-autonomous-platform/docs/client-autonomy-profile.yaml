@@ -1,0 +1,33 @@
+# Example client-specific autonomy policy.
+# This is a template, not a production credential or policy.
+
+client: enterprise-bank-a
+
+agents:
+
+  data-agent:
+    allowed_actions:
+      - validate_data
+      - refresh_features
+      - request_missing_data
+    max_steps: 20
+    max_cost_usd: 0.50
+
+  compliance-agent:
+    allowed_actions:
+      - evaluate_policy
+      - request_evidence
+      - block_workflow
+    max_steps: 10
+    max_cost_usd: 0.30
+
+  decision-agent:
+    allowed_actions:
+      - rank_candidates
+      - generate_recommendation
+      - request_context
+    max_steps: 8
+    max_cost_usd: 0.20
+    human_approval:
+      high_value_offer: true
+      regulated_action: true

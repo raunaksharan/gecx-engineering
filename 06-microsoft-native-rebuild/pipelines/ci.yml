@@ -1,0 +1,15 @@
+name: gecx-ci
+
+trigger:
+  branches:
+    include:
+      - main
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+  - script: python -m compileall platform
+    displayName: Validate Python syntax
+  - script: echo "Run unit, data, model and AI evaluation gates here"
+    displayName: Test gates

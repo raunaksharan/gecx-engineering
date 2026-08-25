@@ -1,0 +1,15 @@
+{
+  "name": "01_ingest_core_banking",
+  "properties": {
+    "activities": [{
+      "name": "CopyTransactionsToRaw",
+      "type": "Copy",
+      "dependsOn": [],
+      "typeProperties": {
+        "source": {"type": "AzureSqlSource"},
+        "sink": {"type": "ParquetSink"}
+      }
+    }],
+    "annotations": ["gecx", "raw-ingestion", "incremental"]
+  }
+}

@@ -1,0 +1,33 @@
+[
+  {
+    "id": "travel_card",
+    "name": "Premium Travel Credit Card",
+    "description": "Premium credit card designed for customers with meaningful travel and international spending. Includes airport lounge access and travel-oriented benefits.",
+    "category": "credit_card",
+    "min_income": 90000,
+    "min_monthly_card_spend": 3500,
+    "min_international_spend": 500,
+    "requires_existing_card": true
+  },
+  {
+    "id": "wealth_plus",
+    "name": "Wealth Plus Account",
+    "description": "Premium banking relationship for customers maintaining a substantial deposit balance. Includes enhanced relationship-manager service and preferential banking benefits.",
+    "category": "deposit",
+    "min_income": 100000,
+    "min_balance": 35000,
+    "min_monthly_card_spend": 0,
+    "min_international_spend": 0,
+    "requires_existing_card": false
+  },
+  {
+    "id": "cashback_card",
+    "name": "Cashback Credit Card",
+    "description": "Everyday credit card focused on cashback for regular domestic purchases.",
+    "category": "credit_card",
+    "min_income": 50000,
+    "min_monthly_card_spend": 1500,
+    "min_international_spend": 0,
+    "requires_existing_card": false
+  }
+]

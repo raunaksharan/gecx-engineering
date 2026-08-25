@@ -1,0 +1,20 @@
+[
+  {
+    "customer_id": "C1001",
+    "age": 34,
+    "annual_income": 120000,
+    "average_balance": 45000,
+    "products": ["checking", "savings", "debit_card"],
+    "monthly_card_spend": 5200,
+    "international_spend": 1800
+  },
+  {
+    "customer_id": "C1002",
+    "age": 29,
+    "annual_income": 65000,
+    "average_balance": 9000,
+    "products": ["checking", "debit_card"],
+    "monthly_card_spend": 2400,
+    "international_spend": 100
+  }
+]

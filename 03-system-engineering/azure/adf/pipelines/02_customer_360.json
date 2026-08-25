@@ -1,0 +1,12 @@
+{
+  "name": "02_customer_360",
+  "properties": {
+    "activities": [{
+      "name": "RunCustomer360",
+      "type": "DatabricksNotebook",
+      "typeProperties": {
+        "notebookPath": "/Workspace/gecx/customer_360"
+      }
+    }]
+  }
+}

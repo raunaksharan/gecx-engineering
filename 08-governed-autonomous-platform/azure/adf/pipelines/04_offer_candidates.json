@@ -1,0 +1,12 @@
+{
+  "name": "04_offer_candidates",
+  "properties": {
+    "activities": [{
+      "name": "GenerateCandidates",
+      "type": "DatabricksNotebook",
+      "typeProperties": {
+        "notebookPath": "/Workspace/gecx/offer_candidates"
+      }
+    }]
+  }
+}

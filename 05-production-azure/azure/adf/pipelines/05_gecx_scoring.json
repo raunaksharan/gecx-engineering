@@ -1,0 +1,13 @@
+{
+  "name": "05_gecx_scoring",
+  "properties": {
+    "activities": [{
+      "name": "ScoreCandidates",
+      "type": "WebActivity",
+      "typeProperties": {
+        "method": "POST",
+        "url": "@pipeline().parameters.gecxEndpoint"
+      }
+    }]
+  }
+}
