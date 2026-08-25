@@ -1,6 +1,6 @@
 # Stage 02 — Hardened Agentic RAG
 
-[← 01 — Next-Best-Offer PoC](../01-next-best-offer/) &nbsp;·&nbsp; [portfolio index](../README.md) &nbsp;·&nbsp; next: [03 — System Engineering →](../03-system-engineering/) &nbsp;/&nbsp; [05 — Production Azure →](../05-production-azure/)
+[← 01 — Next-Best-Offer PoC](../01-genesis/) &nbsp;·&nbsp; [portfolio index](../README.md) &nbsp;·&nbsp; next: [03 — System Engineering →](../03-resilience/) &nbsp;/&nbsp; [05 — Production Azure →](../05-azure-production/)
 
 This stage takes the Stage 1 demo and adds the engineering layers a senior reviewer
 would expect, without turning a small portfolio project into an infrastructure
@@ -8,9 +8,9 @@ project. It's written up as **[`PR.md`](PR.md)** — an actual reviewable pull r
 against Stage 1, complete with a hiring-signal coverage table, design rationale, a
 reviewer checklist, and an explicit "intentionally not included" section.
 
-Two independent lines of work fork from here: [Stage 3](../03-system-engineering/)
+Two independent lines of work fork from here: [Stage 3](../03-resilience/)
 hardens this service into a real distributed system, and
-[Stage 5](../05-production-azure/) wires it into an enterprise Azure data platform.
+[Stage 5](../05-azure-production/) wires it into an enterprise Azure data platform.
 
 ## What's new since Stage 01
 

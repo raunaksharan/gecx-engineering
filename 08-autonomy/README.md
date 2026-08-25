@@ -1,9 +1,9 @@
 # Stage 08 — Governed Autonomous Platform
 
-[← 07 — Multi-Stack Platform](../07-multi-stack-platform/) &nbsp;·&nbsp; [portfolio index](../README.md) &nbsp;·&nbsp; next: [09 — Engineering Articles →](../09-engineering-articles/)
+[← 07 — Multi-Stack Platform](../07-convergence/) &nbsp;·&nbsp; [portfolio index](../README.md) &nbsp;·&nbsp; next: [09 — Engineering Articles →](../09-field-notes/)
 
 **The capstone.** Everything from Stage 7 (the converged, provider-neutral platform)
-plus the control plane [Stage 6](../06-microsoft-native-rebuild/) only sketched on
+plus the control plane [Stage 6](../06-pivot/) only sketched on
 paper — now fully built out and generalized beyond Azure.
 
 ## The problem this solves
@@ -72,6 +72,6 @@ human escalation.
 
 ---
 
-This is the top of the code stack. [Stage 9](../09-engineering-articles/) writes up the
-platform for an external audience; [Stage 10](../10-enterprise-playbooks/) covers how
+This is the top of the code stack. [Stage 9](../09-field-notes/) writes up the
+platform for an external audience; [Stage 10](../10-playbooks/) covers how
 it would actually be sold and delivered.

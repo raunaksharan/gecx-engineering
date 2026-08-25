@@ -22,16 +22,16 @@ stages before it:
 
 | # | Stage | What it demonstrates | Tests |
 |---|-------|----------------------|:-:|
-| 01 | [Next-Best-Offer PoC](01-next-best-offer/) | Clean boundary between deterministic business rules and an LLM; the model never makes the eligibility decision | 5 ✅ |
-| 02 | [Hardened Agentic RAG](02-hardened-agentic-rag/) | RAG (chunk/embed/rerank/hybrid retrieve), an explicit agent state machine, typed tools, structured generation, observability | 9 ✅ |
-| 03 | [System Engineering](03-system-engineering/) | Idempotency, typed contracts, an Azure data platform behind the service (ADF → Databricks → Synapse), DR plan, production runbook | 13 ✅ |
-| 04 | [Scale Engineering](04-scale-engineering/) | Batch processing, capacity planning, scaling runbooks — the "what breaks at 100x" pass | 16 ✅ |
-| 05 | [Production Azure](05-production-azure/) | The Stage 2 service wired end-to-end into a real enterprise data platform; a green-light production review that's honest about what's still missing | 9 ✅ |
-| 06 | [Microsoft-Native Rebuild](06-microsoft-native-rebuild/) | A post-acquisition architecture pivot: ADRs, migration plan/runbook, and the first sketch of a governed control plane | 2 ✅ |
-| 07 | [Multi-Stack Platform](07-multi-stack-platform/) | **Convergence.** Merges the system-engineering and scale-engineering branches (03+04) and adds a vendor-neutral adapter layer (LangGraph / Claude Agent SDK / Google ADK, 5 retrieval backends) so the platform isn't locked to one framework | 18 ✅ |
-| 08 | [Governed Autonomous Platform](08-governed-autonomous-platform/) | **Capstone.** Takes the Stage 6 control-plane sketch and turns it real: policy authorization, autonomy budgets, an append-only evidence ledger, a workflow state machine, and specialist agents that can't become the system of record by accident | 22 ✅ |
-| 09 | [Engineering Articles](09-engineering-articles/) | A 10-part technical writing series pulled from the platform work — communication as an engineering skill | — |
-| 10 | [Enterprise Playbooks](10-enterprise-playbooks/) | Operating model, presales, architecture, and delivery playbooks — the organizational scaffolding around the code, not just the code | — |
+| 01 | [Next-Best-Offer PoC](01-genesis/) | Clean boundary between deterministic business rules and an LLM; the model never makes the eligibility decision | 5 ✅ |
+| 02 | [Hardened Agentic RAG](02-hardening/) | RAG (chunk/embed/rerank/hybrid retrieve), an explicit agent state machine, typed tools, structured generation, observability | 9 ✅ |
+| 03 | [System Engineering](03-resilience/) | Idempotency, typed contracts, an Azure data platform behind the service (ADF → Databricks → Synapse), DR plan, production runbook | 13 ✅ |
+| 04 | [Scale Engineering](04-scale/) | Batch processing, capacity planning, scaling runbooks — the "what breaks at 100x" pass | 16 ✅ |
+| 05 | [Production Azure](05-azure-production/) | The Stage 2 service wired end-to-end into a real enterprise data platform; a green-light production review that's honest about what's still missing | 9 ✅ |
+| 06 | [Microsoft-Native Rebuild](06-pivot/) | A post-acquisition architecture pivot: ADRs, migration plan/runbook, and the first sketch of a governed control plane | 2 ✅ |
+| 07 | [Multi-Stack Platform](07-convergence/) | **Convergence.** Merges the system-engineering and scale-engineering branches (03+04) and adds a vendor-neutral adapter layer (LangGraph / Claude Agent SDK / Google ADK, 5 retrieval backends) so the platform isn't locked to one framework | 18 ✅ |
+| 08 | [Governed Autonomous Platform](08-autonomy/) | **Capstone.** Takes the Stage 6 control-plane sketch and turns it real: policy authorization, autonomy budgets, an append-only evidence ledger, a workflow state machine, and specialist agents that can't become the system of record by accident | 22 ✅ |
+| 09 | [Engineering Articles](09-field-notes/) | A 10-part technical writing series pulled from the platform work — communication as an engineering skill | — |
+| 10 | [Enterprise Playbooks](10-playbooks/) | Operating model, presales, architecture, and delivery playbooks — the organizational scaffolding around the code, not just the code | — |
 
 **94 automated tests, all passing**, verified in a clean environment as part of assembling
 this repo (see [Verifying it yourself](#verifying-it-yourself)).
@@ -83,16 +83,16 @@ autonomy budgets — on top of the converged platform from Stage 7.
 
 If you're evaluating this for a hiring decision, the fastest path is:
 
-1. **[Stage 1](01-next-best-offer/)** — 10 minutes. Confirms the basics are solid: clean
+1. **[Stage 1](01-genesis/)** — 10 minutes. Confirms the basics are solid: clean
    FastAPI service, sane boundary between rules and model, tests that don't need a live
    API key.
-2. **[Stage 2's PR.md](02-hardened-agentic-rag/PR.md)** — reads like a real pull request
+2. **[Stage 2's PR.md](02-hardening/PR.md)** — reads like a real pull request
    because it's written like one: a hiring-signal table, design rationale, a reviewer
    checklist, and an explicit "intentionally not included" section instead of pretending
    the demo is bigger than it is.
-3. **[Stage 8](08-governed-autonomous-platform/)** — the ceiling. Read `PR.md` and
+3. **[Stage 8](08-autonomy/)** — the ceiling. Read `PR.md` and
    `docs/autonomous-systems-governance.md` for how the governance layer actually works.
-4. **[Stage 10](10-enterprise-playbooks/)** if you want to see the non-code side: how this
+4. **[Stage 10](10-playbooks/)** if you want to see the non-code side: how this
    work would actually be sold, architected, and delivered inside an organization.
 
 Every code stage after Stage 1 ships a `PR.md` written as if a senior engineer were

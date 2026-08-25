@@ -1,10 +1,10 @@
 # Stage 07 — Multi-Stack Platform
 
-[← 04 — Scale Engineering](../04-scale-engineering/) &nbsp;·&nbsp; [portfolio index](../README.md) &nbsp;·&nbsp; next: [08 — Governed Autonomous Platform →](../08-governed-autonomous-platform/)
+[← 04 — Scale Engineering](../04-scale/) &nbsp;·&nbsp; [portfolio index](../README.md) &nbsp;·&nbsp; next: [08 — Governed Autonomous Platform →](../08-autonomy/)
 
 **This is the convergence stage.** It reunites the two branches that forked from
-Stage 2 — [system engineering](../03-system-engineering/) (contracts, idempotency,
-the Azure data platform) and [scale engineering](../04-scale-engineering/) (batch,
+Stage 2 — [system engineering](../03-resilience/) (contracts, idempotency,
+the Azure data platform) and [scale engineering](../04-scale/) (batch,
 capacity, scaling runbooks) — into one codebase, then generalizes it so it isn't
 locked to one agent framework or one vector database.
 

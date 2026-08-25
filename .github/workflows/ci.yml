@@ -12,14 +12,14 @@ jobs:
       fail-fast: false
       matrix:
         stage:
-          - 01-next-best-offer
-          - 02-hardened-agentic-rag
-          - 03-system-engineering
-          - 04-scale-engineering
-          - 05-production-azure
-          - 06-microsoft-native-rebuild
-          - 07-multi-stack-platform
-          - 08-governed-autonomous-platform
+          - 01-genesis
+          - 02-hardening
+          - 03-resilience
+          - 04-scale
+          - 05-azure-production
+          - 06-pivot
+          - 07-convergence
+          - 08-autonomy
     steps:
       - uses: actions/checkout@v4
 

@@ -1,6 +1,6 @@
 # Stage 04 — Scale Engineering
 
-[← 03 — System Engineering](../03-system-engineering/) &nbsp;·&nbsp; [portfolio index](../README.md) &nbsp;·&nbsp; next: [07 — Multi-Stack Platform →](../07-multi-stack-platform/)
+[← 03 — System Engineering](../03-resilience/) &nbsp;·&nbsp; [portfolio index](../README.md) &nbsp;·&nbsp; next: [07 — Multi-Stack Platform →](../07-convergence/)
 
 Stage 3 asked "is this a sound distributed system?" This stage asks the next
 question: **what breaks at 100x the original workload?**
@@ -53,6 +53,6 @@ pytest -q
 (`tests/test_batch.py`, `tests/test_scale.py`) on top of everything inherited from
 Stage 3.
 
-This is the last stage before the branch reunites: [Stage 7](../07-multi-stack-platform/)
+This is the last stage before the branch reunites: [Stage 7](../07-convergence/)
 merges this scale-engineering line back with Stage 3's system-engineering line into one
 platform.

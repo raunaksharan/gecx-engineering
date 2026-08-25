@@ -1,6 +1,6 @@
 # Stage 09 — Engineering Articles
 
-[← 08 — Governed Autonomous Platform](../08-governed-autonomous-platform/) &nbsp;·&nbsp; [portfolio index](../README.md) &nbsp;·&nbsp; next: [10 — Enterprise Playbooks →](../10-enterprise-playbooks/)
+[← 08 — Governed Autonomous Platform](../08-autonomy/) &nbsp;·&nbsp; [portfolio index](../README.md) &nbsp;·&nbsp; next: [10 — Enterprise Playbooks →](../10-playbooks/)
 
 A ten-part technical publication series derived from the GECX platform work in Stages
 1–8. Writing clearly about what was built is treated as its own engineering skill here,

@@ -1,6 +1,6 @@
 # Stage 10 — Enterprise Playbooks
 
-[← 09 — Engineering Articles](../09-engineering-articles/) &nbsp;·&nbsp; [portfolio index](../README.md)
+[← 09 — Engineering Articles](../09-field-notes/) &nbsp;·&nbsp; [portfolio index](../README.md)
 
 The other half of staff-level scope: not the code, but the organizational scaffolding
 that makes the code sellable, deployable, and supportable at an enterprise. Four

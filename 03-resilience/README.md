@@ -1,6 +1,6 @@
 # Stage 03 — System Engineering
 
-[← 02 — Hardened Agentic RAG](../02-hardened-agentic-rag/) &nbsp;·&nbsp; [portfolio index](../README.md) &nbsp;·&nbsp; next: [04 — Scale Engineering →](../04-scale-engineering/)
+[← 02 — Hardened Agentic RAG](../02-hardening/) &nbsp;·&nbsp; [portfolio index](../README.md) &nbsp;·&nbsp; next: [04 — Scale Engineering →](../04-scale/)
 
 After a (fictional) failed production deployment, the Stage 2 service is reviewed as a
 **distributed system** rather than an isolated AI application, and wired into a real

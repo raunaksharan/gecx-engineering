@@ -1,6 +1,6 @@
 # Stage 06 — Microsoft-Native Rebuild
 
-[← 04 — Scale Engineering](../04-scale-engineering/) &nbsp;·&nbsp; [portfolio index](../README.md) &nbsp;·&nbsp; next: [07 — Multi-Stack Platform →](../07-multi-stack-platform/)
+[← 04 — Scale Engineering](../04-scale/) &nbsp;·&nbsp; [portfolio index](../README.md) &nbsp;·&nbsp; next: [07 — Multi-Stack Platform →](../07-convergence/)
 
 A standalone architecture exercise — no `app/`, no running service, no pytest suite
 beyond the control-plane sketch below. It exists to answer one question on paper

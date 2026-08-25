@@ -1,6 +1,6 @@
 # Stage 05 — Production Azure
 
-[← 02 — Hardened Agentic RAG](../02-hardened-agentic-rag/) &nbsp;·&nbsp; [portfolio index](../README.md) &nbsp;·&nbsp; next: [06 — Microsoft-Native Rebuild →](../06-microsoft-native-rebuild/)
+[← 02 — Hardened Agentic RAG](../02-hardening/) &nbsp;·&nbsp; [portfolio index](../README.md) &nbsp;·&nbsp; next: [06 — Microsoft-Native Rebuild →](../06-pivot/)
 
 A sibling branch off Stage 2, not a continuation of Stages 3–4. Where Stage 3 hardened
 the *service*, this stage asks a different question: what does it take to plug the

@@ -1,6 +1,6 @@
 # Stage 01 — Next-Best-Offer PoC
 
-[← portfolio index](../README.md) &nbsp;·&nbsp; next: [02 — Hardened Agentic RAG →](../02-hardened-agentic-rag/)
+[← portfolio index](../README.md) &nbsp;·&nbsp; next: [02 — Hardened Agentic RAG →](../02-hardening/)
 
 A deliberately small GenAI proof-of-concept for bank sales. This is the seed every
 later stage in this repository builds on, forks from, or converges back into.
