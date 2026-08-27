@@ -1,54 +1,33 @@
-# Stage 08 — Governed Autonomous Platform
+# GECX — Banking Next-Best-Offer
 
-[← 07 — Multi-Stack Platform](../07-convergence/) &nbsp;·&nbsp; [portfolio index](../README.md) &nbsp;·&nbsp; next: [09 — Engineering Articles →](../09-field-notes/)
+A deliberately small GenAI proof-of-concept for bank sales.
 
-**The capstone.** Everything from Stage 7 (the converged, provider-neutral platform)
-plus the control plane [Stage 6](../06-pivot/) only sketched on
-paper — now fully built out and generalized beyond Azure.
+The system takes a synthetic customer profile, applies deterministic banking-product eligibility rules, retrieves the small set of relevant products, and asks Gemini to rank the eligible products and generate a concise relationship-manager recommendation.
 
-## The problem this solves
+The important design choice is that the model is **not** responsible for hard eligibility decisions. Those are handled in Python. The model is used where probabilistic reasoning is useful: ranking, explaining the recommendation, and drafting the outreach message.
 
-Give three specialist agents (data, compliance, decision) the ability to act
-autonomously, and one of them will eventually become the de facto system of record for
-a business process nobody designed it to own. This stage prevents that with a control
-plane that sits *above* the agents rather than trusting any one of them to self-govern.
+## Architecture
 
-```mermaid
-graph TD
-    DA[Data Agent] --> COORD[Coordinator]
-    CA[Compliance Agent] --> COORD
-    DEC[Decision Agent] --> COORD
-    COORD --> POL{Policy Engine<br/>authorize?}
-    POL -->|denied| DENY[PolicyDenied]
-    POL -->|allowed, within budget| CAP[Capability executes]
-    CAP --> EV[Append-only Evidence Ledger]
-    EV --> SM[Workflow State Machine advances]
-    SM -.human escalation on ambiguous state.-> HR[Human review]
+```text
+Customer Profile
+      |
+      v
+Eligibility Rules
+      |
+      v
+Product Retrieval
+      |
+      v
+Gemini Recommendation Agent
+      |
+      +--> next_best_offer
+      +--> confidence
+      +--> reasons
+      +--> sales_message
+      |
+      v
+FastAPI /recommend
 ```
-
-## What's new since Stage 07
-
-`gecx_platform/control_plane/` (`autonomy.py`, `coordinator.py`, `evidence.py`,
-`state_machine.py`, plus the `models.py`/`policy.py` inherited and expanded from
-Stage 6):
-
-- **immutable action context** — every agent action carries a frozen, auditable record
-- **workflow state machine** — invalid transitions are rejected, not silently allowed
-- **centralized policy authorization** — agents propose, the policy engine decides
-- **autonomy budgets** — bounded blast radius per agent per workflow
-- **append-only evidence ledger** — the audit trail an agent can't rewrite
-- **human-review escalation** — an explicit helper for the cases policy won't auto-decide
-
-`gecx_platform/agents/` gives each specialist a narrow capability boundary
-(`compliance_agent.py`, `data_agent.py`, `decision_agent.py`) — none of them can reach
-outside their lane, by construction, not by convention.
-
-Design principle, from **[`PR.md`](PR.md)**: agents are specialists, the coordinator
-owns the workflow, policy owns authorization, the evidence ledger owns the audit trail.
-No single agent framework gets to become the system of record by accident.
-`docs/autonomous-systems-governance.md` and `docs/autonomy-operating-model.md` cover
-the full model; `docs/client-autonomy-profile.yaml` shows how a client's autonomy
-budget is actually configured.
 
 ## Run locally
 
@@ -57,21 +36,143 @@ python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env
+# add GEMINI_API_KEY
 uvicorn app.main:app --reload
 ```
 
-## Tests
+Then open:
+
+`http://127.0.0.1:8000/docs`
+
+Example:
 
 ```bash
-pytest -q
+curl -X POST http://127.0.0.1:8000/recommend \
+  -H "Content-Type: application/json" \
+  -d '{
+    "customer_id": "C1001",
+    "age": 34,
+    "annual_income": 120000,
+    "average_balance": 45000,
+    "products": ["checking", "savings"],
+    "monthly_card_spend": 5200,
+    "international_spend": 1800
+  }'
 ```
 
-**22 tests, all passing** — the full Stage 7 suite plus `tests/test_control_plane.py`,
-covering invalid state transitions, evidence recording, unauthorized actions, and
-human escalation.
+## Why this is intentionally small
 
----
+This is a portfolio-sized implementation rather than a production banking platform. There is no real customer data, no CRM integration, and no attempt to model credit risk.
 
-This is the top of the code stack. [Stage 9](../09-field-notes/) writes up the
-platform for an external audience; [Stage 10](../10-playbooks/) covers how
-it would actually be sold and delivered.
+The useful engineering signal is in the boundaries:
+
+- deterministic business rules stay outside the LLM;
+- retrieval is isolated from model orchestration;
+- the LLM returns a validated Pydantic object;
+- the API layer does not know how Gemini works;
+- tests exercise the rules without requiring an API key.
+
+That keeps the demo easy to understand while still resembling the shape of a real enterprise AI service.
+
+
+## Production Azure integration
+
+```text
+Azure Data Factory
+        ↓
+ADLS Gen2
+        ↓
+Databricks
+ bronze → silver → gold
+        ↓
+customer features / offer candidates
+        ↓
+GECX API
+        ↓
+Synapse
+        ↓
+CRM / analytics
+```
+
+See `azure/` for the integration scaffolding and `docs/production-review.md`
+for the remaining production controls.
+
+
+## Systems engineering hardening
+
+After a failed production deployment, the architecture was reviewed as a distributed
+system rather than an isolated AI application.
+
+The hardening layer adds:
+
+- versioned data contracts
+- deterministic recommendation idempotency
+- batch/online workload separation
+- failure-domain analysis
+- replay/reconciliation principles
+- end-to-end correlation IDs
+- SLO definitions
+- disaster recovery runbooks
+- infrastructure-as-code delivery boundaries
+- explicit AI decision versioning
+
+See `docs/system-engineering-review.md`.
+
+
+## Scale engineering
+
+The next architecture review asks what breaks at 100x the original workload.
+
+The scale layer adds:
+
+- capacity modeling
+- distributed batch boundaries
+- bounded batching
+- incremental processing principles
+- hot-path / cold-path separation
+- backpressure
+- graceful degradation
+- independent scaling domains
+- LLM work reduction funnels
+- scale-specific runbooks
+
+See `docs/scale-review.md`.
+
+
+## Multi-stack enterprise platform
+
+GECX is now provider-neutral at the core. Enterprise client deployments select
+certified agent and retrieval profiles through adapters and architecture decision
+records.
+
+Supported evaluation tracks include:
+
+**Agent runtimes:** LangGraph, Claude Agent SDK, Google ADK.
+
+**Retrieval:** Pinecone, Weaviate, pgvector, AlloyDB, OpenSearch.
+
+See `platform/` and `docs/enterprise-platform-operating-model.md`.
+
+
+## Governed autonomous execution
+
+The latest layer adds a control plane for autonomous workflows:
+
+```text
+Agents propose
+     ↓
+Coordinator sequences
+     ↓
+Policy authorizes
+     ↓
+Capability executes
+     ↓
+Evidence records
+     ↓
+State advances
+```
+
+This allows data, compliance and decision capabilities to cooperate without
+becoming independent workflow owners.
+
+See `docs/autonomous-systems-governance.md`.

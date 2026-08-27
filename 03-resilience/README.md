@@ -1,39 +1,33 @@
-# Stage 03 — System Engineering
+# GECX — Banking Next-Best-Offer
 
-[← 02 — Hardened Agentic RAG](../02-hardening/) &nbsp;·&nbsp; [portfolio index](../README.md) &nbsp;·&nbsp; next: [04 — Scale Engineering →](../04-scale/)
+A deliberately small GenAI proof-of-concept for bank sales.
 
-After a (fictional) failed production deployment, the Stage 2 service is reviewed as a
-**distributed system** rather than an isolated AI application, and wired into a real
-enterprise Azure data platform for the first time.
+The system takes a synthetic customer profile, applies deterministic banking-product eligibility rules, retrieves the small set of relevant products, and asks Gemini to rank the eligible products and generate a concise relationship-manager recommendation.
 
-## What's new since Stage 02
+The important design choice is that the model is **not** responsible for hard eligibility decisions. Those are handled in Python. The model is used where probabilistic reasoning is useful: ranking, explaining the recommendation, and drafting the outreach message.
 
-**Distributed-systems hardening** (`app/contracts.py`, `app/idempotency.py`):
+## Architecture
 
-- versioned data contracts between services
-- deterministic recommendation idempotency (no duplicate offers on retry)
-- failure-domain analysis and end-to-end correlation IDs
-- SLO definitions and disaster-recovery runbooks (`docs/disaster-recovery.md`)
-- explicit AI decision versioning
-
-**Azure data platform integration** (`azure/`):
-
-```mermaid
-graph LR
-    ADF[Azure Data Factory] --> ADLS[ADLS Gen2]
-    ADLS --> DBX[Databricks<br/>bronze → silver → gold]
-    DBX --> SYN[Synapse]
-    DBX --> API[GECX API]
-    SYN --> CRM[CRM / Analytics]
+```text
+Customer Profile
+      |
+      v
+Eligibility Rules
+      |
+      v
+Product Retrieval
+      |
+      v
+Gemini Recommendation Agent
+      |
+      +--> next_best_offer
+      +--> confidence
+      +--> reasons
+      +--> sales_message
+      |
+      v
+FastAPI /recommend
 ```
-
-ADF owns orchestration and dependencies; Databricks owns transformation and feature
-generation (bronze → silver → gold); Synapse exposes curated recommendation data. The
-GECX service itself keeps sole responsibility for retrieval, agentic reasoning, and
-final recommendation validation — the data platform never makes a business decision.
-
-See `docs/system-engineering-review.md` for the full review and `docs/production-runbook.md`
-/ `docs/disaster-recovery.md` for the operational side.
 
 ## Run locally
 
@@ -42,18 +36,84 @@ python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env
+# add GEMINI_API_KEY
 uvicorn app.main:app --reload
 ```
 
-The `azure/` directory is architecture and pipeline scaffolding (ADF pipeline JSON,
-Databricks notebooks, a Synapse schema) — it documents how the service plugs into a
-data platform, not a provisioned Azure subscription.
+Then open:
 
-## Tests
+`http://127.0.0.1:8000/docs`
+
+Example:
 
 ```bash
-pytest -q
+curl -X POST http://127.0.0.1:8000/recommend \
+  -H "Content-Type: application/json" \
+  -d '{
+    "customer_id": "C1001",
+    "age": 34,
+    "annual_income": 120000,
+    "average_balance": 45000,
+    "products": ["checking", "savings"],
+    "monthly_card_spend": 5200,
+    "international_spend": 1800
+  }'
 ```
 
-**13 tests, all passing**, including new coverage for data contracts and idempotency
-behavior (`tests/test_contracts.py`, `tests/test_idempotency.py`).
+## Why this is intentionally small
+
+This is a portfolio-sized implementation rather than a production banking platform. There is no real customer data, no CRM integration, and no attempt to model credit risk.
+
+The useful engineering signal is in the boundaries:
+
+- deterministic business rules stay outside the LLM;
+- retrieval is isolated from model orchestration;
+- the LLM returns a validated Pydantic object;
+- the API layer does not know how Gemini works;
+- tests exercise the rules without requiring an API key.
+
+That keeps the demo easy to understand while still resembling the shape of a real enterprise AI service.
+
+
+## Production Azure integration
+
+```text
+Azure Data Factory
+        ↓
+ADLS Gen2
+        ↓
+Databricks
+ bronze → silver → gold
+        ↓
+customer features / offer candidates
+        ↓
+GECX API
+        ↓
+Synapse
+        ↓
+CRM / analytics
+```
+
+See `azure/` for the integration scaffolding and `docs/production-review.md`
+for the remaining production controls.
+
+
+## Systems engineering hardening
+
+After a failed production deployment, the architecture was reviewed as a distributed
+system rather than an isolated AI application.
+
+The hardening layer adds:
+
+- versioned data contracts
+- deterministic recommendation idempotency
+- batch/online workload separation
+- failure-domain analysis
+- replay/reconciliation principles
+- end-to-end correlation IDs
+- SLO definitions
+- disaster recovery runbooks
+- infrastructure-as-code delivery boundaries
+- explicit AI decision versioning
+
+See `docs/system-engineering-review.md`.

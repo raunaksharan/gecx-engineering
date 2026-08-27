@@ -1,44 +1,33 @@
-# Stage 01 — Next-Best-Offer PoC
+# GECX — Banking Next-Best-Offer
 
-[← portfolio index](../README.md) &nbsp;·&nbsp; next: [02 — Hardened Agentic RAG →](../02-hardening/)
+A deliberately small GenAI proof-of-concept for bank sales.
 
-A deliberately small GenAI proof-of-concept for bank sales. This is the seed every
-later stage in this repository builds on, forks from, or converges back into.
+The system takes a synthetic customer profile, applies deterministic banking-product eligibility rules, retrieves the small set of relevant products, and asks Gemini to rank the eligible products and generate a concise relationship-manager recommendation.
 
-The system takes a synthetic customer profile, applies deterministic banking-product
-eligibility rules, retrieves the small set of relevant products, and asks Gemini to
-rank the eligible products and generate a concise relationship-manager recommendation.
-
-The important design choice: the model is **not** responsible for hard eligibility
-decisions. Those are handled in Python. The model is used where probabilistic
-reasoning is useful — ranking, explaining the recommendation, and drafting the
-outreach message.
+The important design choice is that the model is **not** responsible for hard eligibility decisions. Those are handled in Python. The model is used where probabilistic reasoning is useful: ranking, explaining the recommendation, and drafting the outreach message.
 
 ## Architecture
 
-```mermaid
-graph LR
-    A[Customer Profile] --> B[Eligibility Rules]
-    B --> C[Product Retrieval]
-    C --> D[Gemini Recommendation Agent]
-    D --> E["/recommend<br/>next_best_offer · confidence · reasons · sales_message"]
+```text
+Customer Profile
+      |
+      v
+Eligibility Rules
+      |
+      v
+Product Retrieval
+      |
+      v
+Gemini Recommendation Agent
+      |
+      +--> next_best_offer
+      +--> confidence
+      +--> reasons
+      +--> sales_message
+      |
+      v
+FastAPI /recommend
 ```
-
-## Why this is intentionally small
-
-This is a portfolio-sized implementation, not a production banking platform. There is
-no real customer data, no CRM integration, and no attempt to model credit risk.
-
-The engineering signal is in the boundaries:
-
-- deterministic business rules stay outside the LLM
-- retrieval is isolated from model orchestration
-- the LLM returns a validated Pydantic object
-- the API layer doesn't know how Gemini works
-- tests exercise the rules without requiring an API key
-
-That keeps the demo easy to understand while still resembling the shape of a real
-enterprise AI service — the shape every later stage hardens, scales, or governs.
 
 ## Run locally
 
@@ -51,7 +40,11 @@ cp .env.example .env
 uvicorn app.main:app --reload
 ```
 
-Then open `http://127.0.0.1:8000/docs`.
+Then open:
+
+`http://127.0.0.1:8000/docs`
+
+Example:
 
 ```bash
 curl -X POST http://127.0.0.1:8000/recommend \
@@ -67,12 +60,16 @@ curl -X POST http://127.0.0.1:8000/recommend \
   }'
 ```
 
-## Tests
+## Why this is intentionally small
 
-```bash
-pytest -q
-```
+This is a portfolio-sized implementation rather than a production banking platform. There is no real customer data, no CRM integration, and no attempt to model credit risk.
 
-**5 tests, all passing** — API contract tests plus rule-engine unit tests. No live API
-key required (`tests/conftest.py` sets a placeholder so settings validation passes at
-import time; `app/repository.py` and the rule engine never touch a real network call).
+The useful engineering signal is in the boundaries:
+
+- deterministic business rules stay outside the LLM;
+- retrieval is isolated from model orchestration;
+- the LLM returns a validated Pydantic object;
+- the API layer does not know how Gemini works;
+- tests exercise the rules without requiring an API key.
+
+That keeps the demo easy to understand while still resembling the shape of a real enterprise AI service.

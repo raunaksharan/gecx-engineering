@@ -1,37 +1,33 @@
-# Stage 04 — Scale Engineering
+# GECX — Banking Next-Best-Offer
 
-[← 03 — System Engineering](../03-resilience/) &nbsp;·&nbsp; [portfolio index](../README.md) &nbsp;·&nbsp; next: [07 — Multi-Stack Platform →](../07-convergence/)
+A deliberately small GenAI proof-of-concept for bank sales.
 
-Stage 3 asked "is this a sound distributed system?" This stage asks the next
-question: **what breaks at 100x the original workload?**
+The system takes a synthetic customer profile, applies deterministic banking-product eligibility rules, retrieves the small set of relevant products, and asks Gemini to rank the eligible products and generate a concise relationship-manager recommendation.
 
-## What's new since Stage 03
+The important design choice is that the model is **not** responsible for hard eligibility decisions. Those are handled in Python. The model is used where probabilistic reasoning is useful: ranking, explaining the recommendation, and drafting the outreach message.
 
-`app/batch.py` and `app/scale.py` add:
+## Architecture
 
-- capacity modeling and bounded batching
-- distributed batch boundaries and incremental-processing principles
-- hot-path / cold-path separation
-- backpressure and graceful degradation
-- independent scaling domains
-- an LLM work-reduction funnel — most of a batch never needs to reach the model at all
-
-```mermaid
-graph TD
-    A[Incoming Batch] --> B{Eligibility Rules<br/>cheap, no LLM}
-    B -->|ineligible: majority| Z[Filtered out]
-    B -->|eligible: minority| C[Bounded Batch Windows]
-    C --> D[Hot Path<br/>online /recommend]
-    C --> E[Cold Path<br/>async batch scoring]
-    D --> F[Gemini Agent]
-    E --> F
-    F --> G[Idempotent, versioned recommendations]
+```text
+Customer Profile
+      |
+      v
+Eligibility Rules
+      |
+      v
+Product Retrieval
+      |
+      v
+Gemini Recommendation Agent
+      |
+      +--> next_best_offer
+      +--> confidence
+      +--> reasons
+      +--> sales_message
+      |
+      v
+FastAPI /recommend
 ```
-
-The funnel matters more than the infrastructure: eligibility rules run first and are
-nearly free, so the expensive model call only ever sees the customers who could
-plausibly qualify. Scale-specific runbooks and capacity math live in
-`docs/scale-capacity.md`, `docs/scale-review.md`, and `docs/scaling-runbook.md`.
 
 ## Run locally
 
@@ -40,19 +36,104 @@ python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env
+# add GEMINI_API_KEY
 uvicorn app.main:app --reload
 ```
 
-## Tests
+Then open:
+
+`http://127.0.0.1:8000/docs`
+
+Example:
 
 ```bash
-pytest -q
+curl -X POST http://127.0.0.1:8000/recommend \
+  -H "Content-Type: application/json" \
+  -d '{
+    "customer_id": "C1001",
+    "age": 34,
+    "annual_income": 120000,
+    "average_balance": 45000,
+    "products": ["checking", "savings"],
+    "monthly_card_spend": 5200,
+    "international_spend": 1800
+  }'
 ```
 
-**16 tests, all passing**, including new batch and scale-path coverage
-(`tests/test_batch.py`, `tests/test_scale.py`) on top of everything inherited from
-Stage 3.
+## Why this is intentionally small
 
-This is the last stage before the branch reunites: [Stage 7](../07-convergence/)
-merges this scale-engineering line back with Stage 3's system-engineering line into one
-platform.
+This is a portfolio-sized implementation rather than a production banking platform. There is no real customer data, no CRM integration, and no attempt to model credit risk.
+
+The useful engineering signal is in the boundaries:
+
+- deterministic business rules stay outside the LLM;
+- retrieval is isolated from model orchestration;
+- the LLM returns a validated Pydantic object;
+- the API layer does not know how Gemini works;
+- tests exercise the rules without requiring an API key.
+
+That keeps the demo easy to understand while still resembling the shape of a real enterprise AI service.
+
+
+## Production Azure integration
+
+```text
+Azure Data Factory
+        ↓
+ADLS Gen2
+        ↓
+Databricks
+ bronze → silver → gold
+        ↓
+customer features / offer candidates
+        ↓
+GECX API
+        ↓
+Synapse
+        ↓
+CRM / analytics
+```
+
+See `azure/` for the integration scaffolding and `docs/production-review.md`
+for the remaining production controls.
+
+
+## Systems engineering hardening
+
+After a failed production deployment, the architecture was reviewed as a distributed
+system rather than an isolated AI application.
+
+The hardening layer adds:
+
+- versioned data contracts
+- deterministic recommendation idempotency
+- batch/online workload separation
+- failure-domain analysis
+- replay/reconciliation principles
+- end-to-end correlation IDs
+- SLO definitions
+- disaster recovery runbooks
+- infrastructure-as-code delivery boundaries
+- explicit AI decision versioning
+
+See `docs/system-engineering-review.md`.
+
+
+## Scale engineering
+
+The next architecture review asks what breaks at 100x the original workload.
+
+The scale layer adds:
+
+- capacity modeling
+- distributed batch boundaries
+- bounded batching
+- incremental processing principles
+- hot-path / cold-path separation
+- backpressure
+- graceful degradation
+- independent scaling domains
+- LLM work reduction funnels
+- scale-specific runbooks
+
+See `docs/scale-review.md`.

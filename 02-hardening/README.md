@@ -1,47 +1,32 @@
-# Stage 02 — Hardened Agentic RAG
+# GECX — Banking Next-Best-Offer
 
-[← 01 — Next-Best-Offer PoC](../01-genesis/) &nbsp;·&nbsp; [portfolio index](../README.md) &nbsp;·&nbsp; next: [03 — System Engineering →](../03-resilience/) &nbsp;/&nbsp; [05 — Production Azure →](../05-azure-production/)
+A deliberately small GenAI proof-of-concept for bank sales.
 
-This stage takes the Stage 1 demo and adds the engineering layers a senior reviewer
-would expect, without turning a small portfolio project into an infrastructure
-project. It's written up as **[`PR.md`](PR.md)** — an actual reviewable pull request
-against Stage 1, complete with a hiring-signal coverage table, design rationale, a
-reviewer checklist, and an explicit "intentionally not included" section.
+The system takes a synthetic customer profile, applies deterministic banking-product eligibility rules, retrieves the small set of relevant products, and asks Gemini to rank the eligible products and generate a concise relationship-manager recommendation.
 
-Two independent lines of work fork from here: [Stage 3](../03-resilience/)
-hardens this service into a real distributed system, and
-[Stage 5](../05-azure-production/) wires it into an enterprise Azure data platform.
-
-## What's new since Stage 01
-
-| Hiring signal | Implementation |
-|---|---|
-| RAG — chunking | `app/rag/chunker.py` |
-| RAG — embedding | Gemini embedding adapter + deterministic test fallback |
-| RAG — reranking | lexical + semantic score fusion |
-| RAG — hybrid retrieval | BM25-like lexical score + vector cosine, top-k with metadata |
-| Agentic — tool use | explicit typed tools (`app/tools.py`) |
-| Agentic — working memory | bounded state object (`app/state.py`) |
-| Agentic — state machine | PLAN → RETRIEVE → REASON → VALIDATE → RESPOND |
-| Agentic — orchestration | `RecommendationOrchestrator` (`app/orchestrator.py`) |
-| Prompt engineering | versioned structured prompt + context packing (`app/prompts.py`) |
-| Observability | structured logging, spans, latency/token metrics (`app/observability.py`) |
-| LLM tooling | HTTP client adapter + Gemini SDK adapter behind a protocol, so tests never need a live key |
-
-Full rationale, the reviewer checklist, and what was deliberately left out (no Kafka,
-no Kubernetes, no distributed tracing backend, no real vector database — infrastructure
-that would add cost without adding hiring signal at this stage) is in **[`PR.md`](PR.md)**.
+The important design choice is that the model is **not** responsible for hard eligibility decisions. Those are handled in Python. The model is used where probabilistic reasoning is useful: ranking, explaining the recommendation, and drafting the outreach message.
 
 ## Architecture
 
-```mermaid
-graph TD
-    A[Customer Profile] --> B[Eligibility Rules]
-    B --> C[RAG Retriever<br/>chunk → embed → hybrid search → rerank]
-    C --> D[Orchestrator<br/>PLAN → RETRIEVE → REASON → VALIDATE → RESPOND]
-    D --> E[Gemini Agent<br/>typed tools · versioned prompt]
-    E --> F["/recommend<br/>structured, validated response"]
-    D -.-> G[Observability<br/>request IDs · spans · latency/token metrics]
+```text
+Customer Profile
+      |
+      v
+Eligibility Rules
+      |
+      v
+Product Retrieval
+      |
+      v
+Gemini Recommendation Agent
+      |
+      +--> next_best_offer
+      +--> confidence
+      +--> reasons
+      +--> sales_message
+      |
+      v
+FastAPI /recommend
 ```
 
 ## Run locally
@@ -55,12 +40,36 @@ cp .env.example .env
 uvicorn app.main:app --reload
 ```
 
-## Tests
+Then open:
+
+`http://127.0.0.1:8000/docs`
+
+Example:
 
 ```bash
-pytest -q
+curl -X POST http://127.0.0.1:8000/recommend \
+  -H "Content-Type: application/json" \
+  -d '{
+    "customer_id": "C1001",
+    "age": 34,
+    "annual_income": 120000,
+    "average_balance": 45000,
+    "products": ["checking", "savings"],
+    "monthly_card_spend": 5200,
+    "international_spend": 1800
+  }'
 ```
 
-**9 tests, all passing** — API, orchestrator, prompt validation, and RAG regression
-tests, none requiring a live API key (`app/fakes.py` provides a deterministic
-in-process substitute for the Gemini client).
+## Why this is intentionally small
+
+This is a portfolio-sized implementation rather than a production banking platform. There is no real customer data, no CRM integration, and no attempt to model credit risk.
+
+The useful engineering signal is in the boundaries:
+
+- deterministic business rules stay outside the LLM;
+- retrieval is isolated from model orchestration;
+- the LLM returns a validated Pydantic object;
+- the API layer does not know how Gemini works;
+- tests exercise the rules without requiring an API key.
+
+That keeps the demo easy to understand while still resembling the shape of a real enterprise AI service.

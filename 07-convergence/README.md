@@ -1,50 +1,33 @@
-# Stage 07 — Multi-Stack Platform
+# GECX — Banking Next-Best-Offer
 
-[← 04 — Scale Engineering](../04-scale/) &nbsp;·&nbsp; [portfolio index](../README.md) &nbsp;·&nbsp; next: [08 — Governed Autonomous Platform →](../08-autonomy/)
+A deliberately small GenAI proof-of-concept for bank sales.
 
-**This is the convergence stage.** It reunites the two branches that forked from
-Stage 2 — [system engineering](../03-resilience/) (contracts, idempotency,
-the Azure data platform) and [scale engineering](../04-scale/) (batch,
-capacity, scaling runbooks) — into one codebase, then generalizes it so it isn't
-locked to one agent framework or one vector database.
+The system takes a synthetic customer profile, applies deterministic banking-product eligibility rules, retrieves the small set of relevant products, and asks Gemini to rank the eligible products and generate a concise relationship-manager recommendation.
 
-## Why converge instead of just picking one branch
+The important design choice is that the model is **not** responsible for hard eligibility decisions. Those are handled in Python. The model is used where probabilistic reasoning is useful: ranking, explaining the recommendation, and drafting the outreach message.
 
-Two teams hardening the same service in parallel is realistic — and so is the moment
-an organization realizes both efforts need to ship together. Reconciling them here
-(rather than discarding one) is itself the demonstrated skill: the merged `app/`
-carries every module from both lines (`contracts.py`, `idempotency.py` from Stage 3;
-`batch.py`, `scale.py` from Stage 4) with a single passing test suite, not two.
+## Architecture
 
-## What's new beyond the merge: provider-neutral adapters
-
-```mermaid
-graph TD
-    Core[GECX Core<br/>business rules · orchestration · evidence]
-    Core --> AR[AgentRuntime contract]
-    Core --> RC[Retriever contract]
-    AR --> LG[LangGraph]
-    AR --> CAS[Claude Agent SDK]
-    AR --> GADK[Google ADK]
-    RC --> PC[Pinecone]
-    RC --> WV[Weaviate]
-    RC --> PGV[pgvector]
-    RC --> ALD[AlloyDB]
-    RC --> OS[OpenSearch]
+```text
+Customer Profile
+      |
+      v
+Eligibility Rules
+      |
+      v
+Product Retrieval
+      |
+      v
+Gemini Recommendation Agent
+      |
+      +--> next_best_offer
+      +--> confidence
+      +--> reasons
+      +--> sales_message
+      |
+      v
+FastAPI /recommend
 ```
-
-Technology differences live in `gecx_platform/adapters/`. Business semantics stay in
-GECX core and never import a specific vendor SDK directly. Each client deployment
-picks a certified combination via `gecx_platform/profiles/client_profiles.yaml` and a
-certification tier (`gecx_platform/certification-matrix.md`) instead of forking the
-codebase per customer. The two ADRs in `gecx_platform/adr/` record why the boundary is
-drawn where it is.
-
-> Note: the on-disk package is named `gecx_platform/`, not `platform/` — Python's
-> standard library already owns `platform`, and shadowing it silently breaks imports.
-> (`docs/enterprise-platform-operating-model.md` and `docs/framework-evaluation-scorecard.md`
-> still refer to it as "the platform layer" in prose, which is correct — the code
-> package just needed a different name than the stdlib module.)
 
 ## Run locally
 
@@ -53,15 +36,119 @@ python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env
+# add GEMINI_API_KEY
 uvicorn app.main:app --reload
 ```
 
-## Tests
+Then open:
+
+`http://127.0.0.1:8000/docs`
+
+Example:
 
 ```bash
-pytest -q
+curl -X POST http://127.0.0.1:8000/recommend \
+  -H "Content-Type: application/json" \
+  -d '{
+    "customer_id": "C1001",
+    "age": 34,
+    "annual_income": 120000,
+    "average_balance": 45000,
+    "products": ["checking", "savings"],
+    "monthly_card_spend": 5200,
+    "international_spend": 1800
+  }'
 ```
 
-**18 tests, all passing** — the full merged suite from Stages 3 and 4
-(`test_contracts`, `test_idempotency`, `test_batch`, `test_scale`, …) plus new
-adapter-boundary tests (`tests/test_contract_boundaries.py`).
+## Why this is intentionally small
+
+This is a portfolio-sized implementation rather than a production banking platform. There is no real customer data, no CRM integration, and no attempt to model credit risk.
+
+The useful engineering signal is in the boundaries:
+
+- deterministic business rules stay outside the LLM;
+- retrieval is isolated from model orchestration;
+- the LLM returns a validated Pydantic object;
+- the API layer does not know how Gemini works;
+- tests exercise the rules without requiring an API key.
+
+That keeps the demo easy to understand while still resembling the shape of a real enterprise AI service.
+
+
+## Production Azure integration
+
+```text
+Azure Data Factory
+        ↓
+ADLS Gen2
+        ↓
+Databricks
+ bronze → silver → gold
+        ↓
+customer features / offer candidates
+        ↓
+GECX API
+        ↓
+Synapse
+        ↓
+CRM / analytics
+```
+
+See `azure/` for the integration scaffolding and `docs/production-review.md`
+for the remaining production controls.
+
+
+## Systems engineering hardening
+
+After a failed production deployment, the architecture was reviewed as a distributed
+system rather than an isolated AI application.
+
+The hardening layer adds:
+
+- versioned data contracts
+- deterministic recommendation idempotency
+- batch/online workload separation
+- failure-domain analysis
+- replay/reconciliation principles
+- end-to-end correlation IDs
+- SLO definitions
+- disaster recovery runbooks
+- infrastructure-as-code delivery boundaries
+- explicit AI decision versioning
+
+See `docs/system-engineering-review.md`.
+
+
+## Scale engineering
+
+The next architecture review asks what breaks at 100x the original workload.
+
+The scale layer adds:
+
+- capacity modeling
+- distributed batch boundaries
+- bounded batching
+- incremental processing principles
+- hot-path / cold-path separation
+- backpressure
+- graceful degradation
+- independent scaling domains
+- LLM work reduction funnels
+- scale-specific runbooks
+
+See `docs/scale-review.md`.
+
+
+## Multi-stack enterprise platform
+
+GECX is now provider-neutral at the core. Enterprise client deployments select
+certified agent and retrieval profiles through adapters and architecture decision
+records.
+
+Supported evaluation tracks include:
+
+**Agent runtimes:** LangGraph, Claude Agent SDK, Google ADK.
+
+**Retrieval:** Pinecone, Weaviate, pgvector, AlloyDB, OpenSearch.
+
+See `platform/` and `docs/enterprise-platform-operating-model.md`.
