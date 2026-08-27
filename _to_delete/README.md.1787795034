@@ -1,4 +1,4 @@
-# GECX — an engineering portfolio in ten stages
+# GECX Bank
 
 <!--
   After pushing this repo to GitHub, replace the line below with a real badge:
