@@ -1,11 +1,6 @@
 # GECX
 
-Combined index of the 10 project folders in this repo. Each `##` section below is a
-folder; its content is copied from that folder's own `README.md` (or, where a folder's
-README repeats material already shown under an earlier folder, only what's new to it),
-so nothing here is invented — it's the same text, deduplicated and put in one place.
-
-## Table of contents
+Table of contents
 
 - [01-genesis](#01-genesis)
 - [02-hardening](#02-hardening)
@@ -21,8 +16,6 @@ so nothing here is invented — it's the same text, deduplicated and put in one 
 ---
 
 ## 01-genesis
-
-*(from `01-genesis/README.md`)*
 
 # GECX — Banking Next-Best-Offer
 
@@ -106,18 +99,13 @@ That keeps the demo easy to understand while still resembling the shape of a rea
 
 ## 02-hardening
 
-`02-hardening/README.md` carries the same core text shown under [01-genesis](#01-genesis)
-above — the app itself is described the same way. What this stage actually adds over
-Stage 1 (RAG chunking/embedding/reranking, an agent state machine, typed tools,
-observability) is written up in `02-hardening/PR.md`, not the README.
+What this stage actually adds over Stage 1 (RAG chunking/embedding/reranking, an agent state machine, typed tools, observability) is written up in `02-hardening/PR.md`.
 
 [↑ back to top](#table-of-contents)
 
 ---
 
 ## 03-resilience
-
-*(the sections of `03-resilience/README.md` not already shown above)*
 
 ### Production Azure integration
 
@@ -167,10 +155,6 @@ See `docs/system-engineering-review.md`.
 
 ## 04-scale
 
-*(the section of `04-scale/README.md` not already shown above — it also contains the
-"Production Azure integration" and "Systems engineering hardening" sections from
-[03-resilience](#03-resilience), identically)*
-
 ### Scale engineering
 
 The next architecture review asks what breaks at 100x the original workload.
@@ -196,17 +180,9 @@ See `docs/scale-review.md`.
 
 ## 05-azure-production
 
-`05-azure-production/README.md` contains the base description from
-[01-genesis](#01-genesis) plus the "Production Azure integration" section from
-[03-resilience](#03-resilience), identically — no additional unique text beyond those.
-
-[↑ back to top](#table-of-contents)
-
 ---
 
 ## 06-pivot
-
-*(from `06-pivot/README.md`, in full — this stage's README doesn't overlap with any other)*
 
 # GECX Microsoft-Native Rebuild
 
@@ -240,10 +216,6 @@ Enterprise Apps -> API Management + Entra -> GECX Control Plane -> Microsoft AI 
 
 ## 07-convergence
 
-*(the section of `07-convergence/README.md` not already shown above — it also contains
-the base description, "Production Azure integration", "Systems engineering hardening",
-and "Scale engineering" sections from the earlier folders, identically)*
-
 ### Multi-stack enterprise platform
 
 GECX is now provider-neutral at the core. Enterprise client deployments select
@@ -263,10 +235,6 @@ See `platform/` and `docs/enterprise-platform-operating-model.md`.
 ---
 
 ## 08-autonomy
-
-*(the section of `08-autonomy/README.md` not already shown above — it contains every
-prior section too: base description, Production Azure integration, Systems engineering
-hardening, Scale engineering, and Multi-stack enterprise platform, identically)*
 
 ### Governed autonomous execution
 
@@ -296,8 +264,6 @@ See `docs/autonomous-systems-governance.md`.
 ---
 
 ## 09-field-notes
-
-*(from `09-field-notes/README.md`, in full)*
 
 # GECX Engineering Articles
 
@@ -339,7 +305,7 @@ ties the entire engineering philosophy together.
 
 ## 10-playbooks
 
-No README shipped with this folder in the original project. It contains four documents:
+It contains four documents:
 
 - `00-enterprise-operating-model.docx`
 - `01-presales-playbook.docx`
